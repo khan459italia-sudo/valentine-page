@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For My love Mahira ❤️</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ height:100vh;width:100vw;
+ background:linear-gradient(135deg,#ff9a9e,#fecfef);
+ overflow:hidden;
+ font-family:Poppins,sans-serif;
+}
+
+.container{
+ width:100%;height:100%;
+ display:flex;justify-content:center;align-items:center;
+ cursor:pointer;
+}
+
+.envelope-box{
+ width:280px;height:230px;
+ display:flex;flex-direction:column;align-items:center;
+ transition:.6s;z-index:10
+}
+
+.envelope{
+ width:100%;height:180px;
+ background:#d63384;
+ border-radius:0 0 10px 10px;
+ box-shadow:0 10px 30px rgba(0,0,0,.3);
+ position:relative
+}
+
+.envelope::before{
+ content:"";
+ position:absolute;top:0;
+ border-left:140px solid transparent;
+ border-right:140px solid transparent;
+ border-top:100px solid #b32161
+}
+
+.envelope-text{
+ margin-top:12px;
+ font-weight:700;font-size:15px;
+ color:#b32161;text-align:center
+}
+
+.tap-msg{
+ margin-top:6px;
+ color:#b32161;font-weight:bold;
+ animation:bounce 1s infinite alternate
+}
+
+@keyframes bounce{to{transform:translateY(-5px)}}
+
+.open .envelope-box{
+ transform:translateY(200px) scale(.8);
+ opacity:0;pointer-events:none
+}
+
+.letter-popup{
+ position:fixed;top:50%;left:50%;
+ transform:translate(-50%,-50%) scale(0);
+ width:85%;max-width:360px;
+ background:#fffaf0;padding:25px;
+ border-radius:15px;
+ text-align:center;
+ box-shadow:0 20px 60px rgba(0,0,0,.5);
+ opacity:0;transition:.5s;
+ z-index:20
+}
+
+.open .letter-popup{
+ transform:translate(-50%,-50%) scale(1);
+ opacity:1
+}
+
+#tapMore{color:#d63384;margin-top:10px;cursor:pointer}
+
+.buttons{
+ margin-top:15px;
+ display:flex;gap:15px;justify-content:center
+}
+
+.btn{
+ padding:10px 20px;border:none;
+ border-radius:25px;font-weight:600;
+ cursor:pointer
+}
+
+.yes{background:#d63384;color:white}
+.no{background:#eee;color:#444}
+
+/* 💖 Falling emojis */
+.emoji{
+ position:absolute;
+ font-size:28px;
+ pointer-events:none;
+ will-change:transform;
+}
+
+/* 💬 Popup */
+.popup{
+ position:fixed;
+ top:50%;left:50%;
+ transform:translate(-50%,-50%) scale(0);
+ background:white;
+ padding:20px;
+ border-radius:15px;
+ box-shadow:0 10px 40px rgba(0,0,0,.4);
+ text-align:center;
+ z-index:200;
+ transition:.4s;
+}
+.popup.show{
+ transform:translate(-50%,-50%) scale(1)
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+
+ <div class="envelope-box">
+  <div class="envelope"></div>
+  <div class="envelope-text">Love you my Future Mehram ❤️</div>
+  <div class="tap-msg">TAP TO OPEN ❤️</div>
+ </div>
+
+ <div class="letter-popup" id="letter">
+  <h2 id="nameTyping" style="color:#d63384;min-height:32px"></h2>
+  <p id="countdown" style="font-size:14px;color:#b32161;margin-bottom:10px"></p>
+
+  <p id="msg" style="font-size:16px;color:#555;min-height:50px"></p>
+  <p id="tapMore">TAP FOR MORE ❤️</p>
+
+  <h3 style="margin-top:15px;color:#d63384">
+   Will you be my Valentine? 💝
+  </h3>
+
+  <div class="buttons">
+   <button class="btn yes" onclick="yesClick()">YES ❤️</button>
+   <button class="btn no" onclick="noClick()">NO 🙈</button>
+  </div>
+ </div>
+</div>
+
+<div class="popup" id="popup"></div>
+
+<script>
+const container=document.getElementById("main");
+const msgEl=document.getElementById("msg");
+const tapMore=document.getElementById("tapMore");
+const popup=document.getElementById("popup");
+
+let opened=false,msgIndex=0;
+let tiltX=0;
+let emojis=[];
+let noCount=0;
+
+const messages=[
+ "Mohabbat mein jo rang tumse mila, woh rang duniya ke kisi gulab mein nahi mila.",
+ "Tum meri duaon ka sabse khoobsurat jawaab ho, tum meri zindagi ka sabse haseen khwab ho."
+];
+
+const romanticEmojis=["❤️","💖","💘","🌹","🌸","🧸","💐"];
+
+/* ❤️ Name typing */
+const nameText="My Mahira... ❤️";
+const nameEl=document.getElementById("nameTyping");
+let i=0;
+function typeName(){
+ if(i<nameText.length){
+  nameEl.innerHTML+=nameText.charAt(i++);
+  setTimeout(typeName,120)
+ }
+}
+
+/* 💝 Countdown */
+const cEl=document.getElementById("countdown");
+function countdown(){
+ const now=new Date();
+ let y=now.getFullYear();
+ let v=new Date(`February 14, ${y}`);
+ if(now>v) v.setFullYear(y+1);
+ const d=v-now;
+ cEl.innerHTML=`💝 Valentine in ${Math.floor(d/86400000)} days`;
+}
+setInterval(countdown,60000);countdown();
+
+/* 💖 Emoji rain + pile */
+function createEmoji(){
+ const e = document.createElement("div");
+ e.className = "emoji";
+ e.innerText = romanticEmojis[Math.floor(Math.random() * romanticEmojis.length)];
+ // FIX: Set initial position
+ e.style.left = Math.random() * window.innerWidth + "px";
+ e.style.top = "-30px";
+ document.body.appendChild(e);
+ emojis.push({
+  el: e,
+  x: parseFloat(e.style.left),
+  y: -30,
+  vy: Math.random() * 0.8 + 0.6,
+  piled: false
+ });
+}
+
+function animateEmojis(){
+ emojis.forEach(em=>{
+  if(!em.piled){
+   em.y+=em.vy;
+   if(em.y>innerHeight-40){
+    em.y=innerHeight-40;
+    em.piled=true;
+   }
+  }
+  em.x+=tiltX*1.2;
+  em.el.style.transform=`translate(${em.x}px,${em.y}px)`;
+ });
+ requestAnimationFrame(animateEmojis);
+}
+
+window.addEventListener("deviceorientation",e=>{
+ tiltX=(e.gamma||0)/10;
+});
+
+/* FLOW */
+function showMsg(){
+ if(msgIndex>=messages.length){tapMore.style.display="none";return}
+ msgEl.innerText=messages[msgIndex++];
+}
+
+function start(){
+ if(opened)return;
+ opened=true;
+ container.classList.add("open");
+ showMsg();
+ setTimeout(typeName,400);
+ setInterval(createEmoji,700);
+ animateEmojis();
+}
+
+/* 💚 YES */
+function yesClick(){
+ msgEl.innerHTML="Yayyy 🥹❤️<br>Faizal is the luckiest & happiest man 💍🌹";
+ tapMore.style.display="none";
+}
+
+/* 💔 NO – 3 LEVELS */
+function noClick(){
+ noCount++;
+ let text="";
+ if(noCount===1){
+  text="😌 Mahira… tum Faizal se pyaar karti ho ❤️<br>ab YES bolo 💖";
+ }
+ else if(noCount===2){
+  text="✨ Are Mahira… pyaar kiya toh darna kya 💖<br>kardo izhaar apne Faizal se ❤️";
+ }
+ else{
+  text="💖 Faizal se pyaar karke usko Lucky bana diya 🍀<br>ab YES bhi kar do 😌❤️";
+ }
+ popup.innerHTML=text;
+ popup.classList.add("show");
+ setTimeout(()=>popup.classList.remove("show"),2800);
+}
+
+container.addEventListener("click",start);
+tapMore.addEventListener("click",showMsg);
+</script>
+
+</body>
+</html>
